@@ -1,0 +1,4 @@
+# Optional: carrier layer (curvature, principal directions, geodesics)
+numpy>=1.24
+libigl>=2.5
+potpourri3d>=1.0

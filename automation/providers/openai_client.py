@@ -6,7 +6,7 @@ Part of the Multi-Provider AI Image Generation System
 
 import os
 import time
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from pathlib import Path
 import requests
 import json

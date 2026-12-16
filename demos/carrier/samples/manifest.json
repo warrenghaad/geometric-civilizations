@@ -1,0 +1,38 @@
+[
+  {
+    "file": "630711e96678_zigzag_on_vessel_cylinder.json",
+    "sentence": "zigzag wrap zigzag on vessel_cylinder -> band_on_carrier"
+  },
+  {
+    "file": "fba1f8c4536b_zigzag_on_vessel_bulb.json",
+    "sentence": "zigzag wrap zigzag on vessel_bulb -> band_on_carrier"
+  },
+  {
+    "file": "c2f24ef76b9a_zigzag_on_eggshell.json",
+    "sentence": "zigzag wrap zigzag on eggshell -> band_on_carrier"
+  },
+  {
+    "file": "a6fc99ae52e9_hatched_on_vessel_cylinder.json",
+    "sentence": "line wrap line on vessel_cylinder -> band_on_carrier"
+  },
+  {
+    "file": "484735e1713d_hatched_on_vessel_bulb.json",
+    "sentence": "line wrap line on vessel_bulb -> band_on_carrier"
+  },
+  {
+    "file": "58b4fd3e88dd_hatched_on_eggshell.json",
+    "sentence": "line wrap line on eggshell -> band_on_carrier"
+  },
+  {
+    "file": "3dedf64dc08e_meander_on_vessel_cylinder.json",
+    "sentence": "meander_unit wrap meander_unit on vessel_cylinder -> band_on_carrier"
+  },
+  {
+    "file": "1d22c8c982e4_meander_on_vessel_bulb.json",
+    "sentence": "meander_unit wrap meander_unit on vessel_bulb -> band_on_carrier"
+  },
+  {
+    "file": "f0ca53e762f1_meander_on_eggshell.json",
+    "sentence": "meander_unit wrap meander_unit on eggshell -> band_on_carrier"
+  }
+]

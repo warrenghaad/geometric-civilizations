@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pattern wraps carrier — Relational Form Grammar</title>
+<style>
+  body { margin: 0; overflow: hidden; font-family: Georgia, serif; background: #f7f3ea; color: #1d1d1b; }
+  header { padding: 14px 20px; border-bottom: 1px solid #d8d0bf; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 14px; }
+  #controls { padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  #clause { font-family: ui-monospace, monospace; background: #fff; padding: 4px 8px; border: 1px solid #d8d0bf; }
+  #view { width: 100%; height: calc(100vh - 130px); display: block; }
+  a { color: #8a3b12; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pattern wraps carrier</h1>
+  <p>A flat band drawn in UV space, mapped onto a curved carrier. Drag to rotate.
+     To flatten a carrier back to the plane, open the
+     <a href="geometry-processing-js/projects/parameterization/index.html">parameterization demo</a>
+     and load a mesh from <code>samples/*.obj</code>.</p>
+</header>
+<div id="controls">
+  <label>Clause <select id="pick"></select></label>
+  <label><input type="checkbox" id="surface" checked> show carrier surface</label>
+  <span id="clause"></span>
+</div>
+<canvas id="view"></canvas>
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const canvas = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setClearColor(0xf7f3ea);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(4, 1.5, 3);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0, 0.6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f6a, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+sun.position.set(3, 2, 4);
+scene.add(sun);
+
+let group = new THREE.Group();
+scene.add(group);
+let surfaceMesh = null;
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+async function load(file) {
+  const data = await (await fetch(`samples/${file}`)).json();
+  scene.remove(group);
+  group = new THREE.Group();
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.Float32BufferAttribute(data.vertices.flat(), 3));
+  geom.setIndex(data.faces.flat());
+  geom.computeVertexNormals();
+  surfaceMesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
+    color: 0xc9a77c, roughness: 0.9, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  surfaceMesh.visible = document.getElementById("surface").checked;
+  group.add(surfaceMesh);
+
+  const ink = new THREE.LineBasicMaterial({ color: 0x1d1d1b });
+  for (const line of data.polylines) {
+    // lift strokes slightly off the surface along the radial direction
+    const pts = line.map(([x, y, z]) => {
+      const r = Math.hypot(x, y) || 1;
+      return new THREE.Vector3(x * (1 + 0.01 / r), y * (1 + 0.01 / r), z);
+    });
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ink));
+  }
+  scene.add(group);
+  document.getElementById("clause").textContent = data.sentence;
+}
+
+const pick = document.getElementById("pick");
+const manifest = await (await fetch("samples/manifest.json")).json();
+for (const m of manifest) pick.add(new Option(m.sentence, m.file));
+pick.onchange = () => load(pick.value);
+document.getElementById("surface").onchange = (e) => { if (surfaceMesh) surfaceMesh.visible = e.target.checked; };
+window.addEventListener("resize", resize);
+resize();
+await load(manifest[0].file);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
